@@ -76,11 +76,14 @@ public class BERRichText implements AbstractAdvancedDisplayRenderer<StaticTextDi
         }
         getDisplaySettings(blockEntity).verifyComponents();
         List<TextComponent> components = getDisplaySettings(blockEntity).getComponents();
+        BERLabel[] previousLabels = this.labels;
         this.labels = new BERLabel[components.size()];
 
         for (int i = 0; i < components.size(); i++) {
             TextComponent component = components.get(i);
-            BERLabel label = new BERLabel();
+            // reuse existing labels so their scroll offset survives updates (e.g. the periodic
+            // train data refresh while assembled into a train)
+            BERLabel label = i < previousLabels.length ? previousLabels[i] : new BERLabel();
 
             MutableComponent text = getText(component.getStaticText());
     
