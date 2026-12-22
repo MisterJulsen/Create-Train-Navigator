@@ -227,6 +227,9 @@ final class PriorityChoice {
     }
 
     private boolean exceedsDetour(DiscoveredPath path, int allowance, int entryIndex) {
+        if (Math.abs(path.distance) <= allowance) {
+            return false;
+        }
         double reference = navigation.destination != null ? committedRoute() : alternativesOutside(entryIndex);
         return reference >= 0 && Math.abs(path.distance) > reference + allowance;
     }
