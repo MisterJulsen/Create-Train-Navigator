@@ -9,6 +9,7 @@ package de.mrjulsen.crn.data.schedule.instruction;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.trains.entity.Train;
@@ -176,7 +177,7 @@ public class PrioritizedDestinationInstruction extends DestinationInstruction {
 		} else {
 			train.status.failedNavigationNoTarget(String.join(", ", getFilters()));
 		}
-		accessor.crn$setCooldown(ModServerConfig.PRIORITIZED_DESTINATION_RETRY_INTERVAL.get());
+		accessor.crn$setCooldown(ModServerConfig.PRIORITIZED_DESTINATION_SEARCH_INTERVAL.get() + ThreadLocalRandom.current().nextInt(ModServerConfig.PRIORITIZED_DESTINATION_RANDOM_SEARCH_OFFSET.get() + 1));
 		return null;
 	}
 
