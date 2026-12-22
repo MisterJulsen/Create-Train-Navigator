@@ -20,6 +20,7 @@ import com.simibubi.create.foundation.gui.ModularGuiLineBuilder;
 import de.mrjulsen.crn.CreateRailwaysNavigator;
 import de.mrjulsen.crn.api.core.RailwayBackendApi;
 import de.mrjulsen.crn.client.ClientWrapper;
+import de.mrjulsen.crn.config.ModServerConfig;
 import de.mrjulsen.crn.mixin.ScheduleRuntimeAccessor;
 import de.mrjulsen.mcdragonlib.util.TextUtils;
 import net.createmod.catnip.data.Pair;
@@ -175,7 +176,7 @@ public class PrioritizedDestinationInstruction extends DestinationInstruction {
 		} else {
 			train.status.failedNavigationNoTarget(String.join(", ", getFilters()));
 		}
-		accessor.crn$setCooldown(accessor.crn$getInterval());
+		accessor.crn$setCooldown(ModServerConfig.PRIORITIZED_DESTINATION_RETRY_INTERVAL.get());
 		return null;
 	}
 

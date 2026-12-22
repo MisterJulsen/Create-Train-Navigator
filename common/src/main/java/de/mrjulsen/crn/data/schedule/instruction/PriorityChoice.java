@@ -33,7 +33,6 @@ final class PriorityChoice {
         NO_ROUTE,
         STATION_OCCUPIED,
         STATION_RESERVED,
-        RED_SIGNAL,
         TOO_FAR
     }
 
@@ -85,6 +84,9 @@ final class PriorityChoice {
 
     private final Map<Integer, Double> alternativesOutside = new HashMap<>();
 
+    private boolean unreachable;
+    private boolean reachabilityConfirmed;
+
     private boolean committedResolved;
     private double committed = -1;
 
@@ -121,6 +123,9 @@ final class PriorityChoice {
         }
         if (instruction.shouldWaitInstead()) {
             return Result.waiting(passed);
+        }
+        if (unreachable) {
+            return Result.none(passed);
         }
 
         Pick fallback = leastBad();
@@ -165,9 +170,10 @@ final class PriorityChoice {
                 continue;
             }
 
-            DiscoveredPath path = findPathTo(open);
+            DiscoveredPath path = unreachable ? null : findPathTo(open);
             if (path == null || path.destination == null) {
-                passed.add(new Passed(unreachableReason(open), ""));
+                unreachable = unreachable || !anyReachable(open);
+                passed.add(new Passed(Skip.NO_ROUTE, ""));
                 continue;
             }
             if (current != null && contains(open, current)) {
@@ -201,12 +207,23 @@ final class PriorityChoice {
         });
     }
 
-    private Skip unreachableReason(ArrayList<GlobalStation> open) {
-        if (!avoidRedSignals) {
-            return Skip.NO_ROUTE;
+    private boolean anyReachable(ArrayList<GlobalStation> failed) {
+        if (reachabilityConfirmed) {
+            return true;
         }
-        DiscoveredPath ignoringSignals = RedSignalBarrier.without(() -> findPathTo(open));
-        return ignoringSignals != null && ignoringSignals.destination != null ? Skip.RED_SIGNAL : Skip.NO_ROUTE;
+        Set<GlobalStation> candidates = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (ArrayList<GlobalStation> stations : byPriority) {
+            candidates.addAll(stations);
+        }
+        if (!avoidRedSignals) {
+            failed.forEach(candidates::remove);
+        }
+        if (candidates.isEmpty()) {
+            return false;
+        }
+        DiscoveredPath path = RedSignalBarrier.without(() -> findPathTo(new ArrayList<>(candidates)));
+        reachabilityConfirmed = path != null && path.destination != null;
+        return reachabilityConfirmed;
     }
 
     private boolean exceedsDetour(DiscoveredPath path, int allowance, int entryIndex) {
