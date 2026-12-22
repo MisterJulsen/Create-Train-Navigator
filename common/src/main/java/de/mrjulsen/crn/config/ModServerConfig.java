@@ -6,8 +6,6 @@
 
 package de.mrjulsen.crn.config;
 
-import java.util.List;
-
 import de.mrjulsen.crn.CreateRailwaysNavigator;
 import net.minecraftforge.common.ForgeConfigSpec;
 
@@ -19,7 +17,8 @@ public class ModServerConfig {
     public static final ForgeConfigSpec.ConfigValue<Integer> NEXT_STOP_ANNOUNCEMENT;
     public static final ForgeConfigSpec.ConfigValue<Integer> DISPLAY_LEAD_TIME;
     public static final ForgeConfigSpec.ConfigValue<Integer> NAVIGATION_MAX_TRANSFERS;
-    public static final ForgeConfigSpec.ConfigValue<Integer> PRIORITIZED_DESTINATION_RETRY_INTERVAL;
+    public static final ForgeConfigSpec.ConfigValue<Integer> PRIORITIZED_DESTINATION_SEARCH_INTERVAL;
+    public static final ForgeConfigSpec.ConfigValue<Integer> PRIORITIZED_DESTINATION_RANDOM_SEARCH_OFFSET;
     public static final ForgeConfigSpec.ConfigValue<Boolean> SHOW_UNTAGGED_STATIONS;
     public static final ForgeConfigSpec.ConfigValue<Integer> GLOBAL_SETTINGS_PERMISSION_LEVEL;
     public static final ForgeConfigSpec.ConfigValue<Integer> GLOBAL_SETTINGS_ADMIN_PERMISSION_LEVEL;
@@ -46,8 +45,11 @@ public class ModServerConfig {
                 .define("general.show_untagged_stations", true);
         NAVIGATION_MAX_TRANSFERS = BUILDER.comment("The max number of transfers a searched route may have. The navigator will not return routes that need more transfers than this. Set to -1 for no limit. (Default: 64)")
                 .defineInRange("navigation.max_transfers", 64, -1, 4096);
-        PRIORITIZED_DESTINATION_RETRY_INTERVAL = BUILDER.comment("[in Ticks]", "How long a train waits before it checks again for a route. Higher values may reduce server load on large networks, but trains react later. (Default: 40)")
-                .defineInRange("navigation.prioritized_destination_retry_interval", 40, 40, 1200);
+
+        PRIORITIZED_DESTINATION_SEARCH_INTERVAL = BUILDER.comment("[in Ticks]", "How long a train waits before it checks again for a route. Higher values may reduce server load on large networks, but trains react later. (Default: 40)")
+                .defineInRange("navigation.prioritized_destination.search_interval", 40, 40, 1200);
+        PRIORITIZED_DESTINATION_RANDOM_SEARCH_OFFSET = BUILDER.comment("[in Ticks]", "Adds a random delay to the search interval, so that waiting trains do not search for a route in the same tick. This may improve performance. (Default: 2; Disabled: 0)")
+                .defineInRange("navigation.prioritized_destination.random_search_offset", 2, 0, 40);
 
         FIX_CREATE_PATH_COST = BUILDER.comment(
                 "Create reports the cost of a discovered path without its length, because the station test that ends the path search receives only the accumulated penalty. A train that can be driven from both ends therefore chooses its direction by 'which way passes fewer stations and signals' instead of by actual travel cost, and may reverse and drive thousands of blocks the wrong way around a loop.",
